@@ -1,0 +1,35 @@
+{
+  "format": "okick",
+  "version": 2,
+  "name": "08 NOISE CLAP",
+  "params": {
+    "fStart": 1000,
+    "fEnd": 55,
+    "tSweep": 25,
+    "vSweep": 0.5,
+    "tEnd": 160,
+    "tDecay": 0.5,
+    "decType": 0.7,
+    "volume": 0,
+    "distortion": 0.1,
+    "polyphony": 0,
+    "midiStop": 0,
+    "noiseFilter": 2,
+    "noiseFreq": 66,
+    "noiseRes": 0.25,
+    "noiseFollow": 0,
+    "noiseTime": 140,
+    "noiseMainEnv": 0,
+    "noiseVolume": 0.5
+  },
+  "envelope": [
+    {
+      "t": 0,
+      "gain": 1
+    },
+    {
+      "t": 1,
+      "gain": 1
+    }
+  ]
+}

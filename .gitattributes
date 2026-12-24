@@ -1,0 +1,5 @@
+* -text
+external/** linguist-vendored
+*.png binary
+*.woff2 binary
+*.ttf binary

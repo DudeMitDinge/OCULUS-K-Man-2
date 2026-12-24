@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OCULUS K-Man 2</title>
+<style>@STYLE@</style>
+</head><body>
+<div class="stage">
+<main id="device" aria-label="OCULUS K-Man 2">
+ <header>
+  <div class="brand">
+   <svg class="plate" viewBox="0 0 442 74" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="plaque" x2="0" y2="1"><stop stop-color="#ede3d9"/><stop offset="1" stop-color="#fffbf5"/></linearGradient></defs>
+    <path d="M-1 -1 H445 C380 0 403 73 324 73 H57 C18 73 9 44 -1 32Z" fill="url(#plaque)" stroke="#bfae9c" stroke-width="1"/>
+   </svg>
+   <img id="coin" src="@COIN@" alt="">
+   <div class="word"><img src="@WORD@" alt="OCULUS"><span>LIVEACT / PSYCORE / HITECH / EXPERIMENTAL</span></div>
+   <b>K-Man 2</b>
+  </div>
+  <div class="history cluster">
+   <button id="undo" data-icon="undo" title="Undo (Ctrl+Z)"></button>
+   <button id="redo" data-icon="redo" title="Redo (Ctrl+Y)"></button>
+  </div>
+  <div class="ab cluster">
+   <div class="switch small"><button id="a" title="Hear and edit A">A</button><button id="b" title="Hear and edit B">B</button></div>
+   <button id="copy" data-icon="copy" title="Copy current settings to the other slot"></button>
+  </div>
+  <div class="preset cluster">
+   <button id="previous" data-icon="left" title="Previous preset"></button>
+   <div class="pick">
+    <button id="preset" aria-haspopup="dialog" aria-controls="choices" aria-expanded="false" title="Browse, load and save presets">
+      <small id="presetIndex"></small><span id="presetName"></span><b id="edited" hidden>*</b><i data-icon="down"></i>
+    </button>
+    <div id="choices" role="dialog" aria-label="Preset library" hidden>
+      <div id="libraryPage">
+        <div class="libraryTop">
+          <div class="switch small"><button id="factoryTab">Factory</button><button id="userTab">User</button></div>
+          <button id="closeLibrary" data-icon="close" title="Close presets"></button>
+        </div>
+        <div id="presetList" aria-label="Presets"></div>
+        <div class="libraryFoot">
+          <button id="openPreset" title="Open a preset file"><i data-icon="folder"></i>Load file…</button>
+          <button id="savePreset" class="surface" title="Save the active slot and its click sample"><i data-icon="save"></i>Save as…</button>
+        </div>
+      </div>
+      <form id="presetForm" hidden>
+        <label for="presetEntry">Save preset</label>
+        <input id="presetEntry" type="text" maxlength="80" spellcheck="false" autocomplete="off" placeholder="Preset name">
+        <span id="presetHint" aria-live="polite"></span>
+        <div class="libraryFoot"><button type="button" id="cancelPreset">Cancel</button><button type="submit" class="surface" id="writePreset">Save</button></div>
+      </form>
+    </div>
+    <input id="presetFile" type="file" accept=".okick2,.okick" hidden>
+   </div>
+   <button id="next" data-icon="right" title="Next preset"></button>
+   <button id="quickSave" data-icon="save" title="Save the active preset as a new file"></button>
+  </div>
+  <div class="actions cluster">
+   <button class="play" id="listen" title="Play the current kick (Space)"><i data-icon="play"></i>Preview</button>
+   <button class="surface" id="export" title="Download one kick as a 44.1 kHz Float32 WAV"><i data-icon="download"></i>WAV</button>
+   <button class="expand" id="expand" data-icon="expand" title="Full screen"></button>
+  </div>
+ </header>
+ <section class="work">
+  <div class="editor">
+   <div class="toolbar">
+    <div class="switch tabs">
+     <button id="pitch"><i data-icon="pitch"></i>Pitch</button>
+     <button id="amp"><i data-icon="amp"></i>Amp</button>
+     <button id="noise"><i data-icon="noise"></i>Noise</button>
+    </div>
+    <button id="showwave" title="Show or hide the waveform"><i data-icon="wave"></i>Waveform</button>
+    <span id="noiseCaption" hidden>Noise envelope</span>
+    <div class="tuning">
+     <label id="rootLabel" for="rootNote">Root note</label>
+     <button class="surface" id="rootNote" aria-labelledby="rootLabel rootValue detune" aria-haspopup="dialog" aria-controls="notePicker" aria-expanded="false">
+       <span id="rootValue"></span><span id="detune" hidden></span><i data-icon="down"></i>
+     </button>
+     <div id="notePicker" role="dialog" aria-label="Set the end pitch" hidden>
+      <div class="tune-head">
+       <label for="noteEntry">Root note</label>
+       <input id="noteEntry" type="text" autocomplete="off" spellcheck="false" maxlength="12" placeholder="−1 A#" aria-label="Octave and note, for example -1 A#">
+       <span id="noteHz"></span>
+       <button id="closeNotes" data-icon="close" title="Close tuning"></button>
+      </div>
+      <div class="octaves"><span>Octave</span><div class="switch" id="octaves"></div></div>
+      <div id="noteKeys" aria-label="Notes by frequency in Hz"></div>
+     </div>
+    </div>
+    <div class="switch axis"><button id="log" title="Spread out the attack">Log time</button><button id="linear">Linear</button></div>
+   </div>
+   <div class="plot">
+    <svg id="chart" role="group" aria-label="Editable pitch curve" viewBox="0 0 925 424" preserveAspectRatio="none"></svg>
+    <div class="flag" id="flag"></div>
+   </div>
+  </div>
+  <aside class="inspector" id="pointsPanel">
+    <div class="title"><h1 id="pointTitle">Pitch points</h1><button id="add" class="surface" title="Insert a point on the curve"><i data-icon="plus"></i>Add point</button></div>
+    <div class="row labels"><span>Point</span><span>Time <em>ms</em></span><span></span><span id="column">Pitch <em>Hz</em></span><span title="Curvature of the segment to the right">Curve</span></div>
+    <div id="rows"></div>
+    <div id="shapeControl" hidden>
+      <svg viewBox="0 0 34 22" aria-hidden="true"><path id="shapeCurve"/></svg>
+      <span id="shapeLabel">Shape</span>
+      <div id="shapeSlider" role="slider" tabindex="0" aria-labelledby="shapeLabel" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"></div>
+      <button class="num" data-edit="shape" aria-label="Decay shape from 0 to 1"></button>
+    </div>
+    <div class="probe">
+      <i data-icon="scope"></i>
+      <div><small id="probeLabel">Amp</small><span id="probeValue"></span></div>
+      <div><small>Phase</small><span id="phase"></span></div>
+      <button id="remove" data-icon="trash" title="Delete selected point (Delete)"></button>
+    </div>
+  </aside>
+  <aside class="inspector" id="noisePanel" aria-label="Noise controls" hidden>
+    <div class="title">
+      <h1>Noise</h1>
+      <div id="noisePicker">
+        <button id="noiseType" class="surface" aria-haspopup="listbox" aria-expanded="false" aria-controls="noiseChoices" title="Noise type">Classic</button>
+        <div id="noiseChoices" class="menu" role="listbox" aria-label="Noise type" hidden></div>
+      </div>
+      <div class="switch small" id="noiseMode" aria-label="Noise envelope mode">
+        <button id="noiseFree" title="Give noise its own decay time">Duration</button>
+        <button id="noiseMain" title="Use the main decay window for noise">Main Env</button>
+      </div>
+    </div>
+    <div class="knobs" id="noiseGainTime"></div>
+    <div class="noise-filter">
+      <div class="filter-head">
+        <h2>Filter</h2>
+        <span id="followHz"></span>
+        <button class="surface" id="noiseFollow" title="Transpose the filter with incoming MIDI notes relative to Reference note">Follow</button>
+      </div>
+      <div class="switch small" id="noiseFilters" aria-label="Noise filter">
+        <button title="Bypass the filter">Off</button>
+        <button>Low pass</button><button>High pass</button><button>Band pass</button>
+      </div>
+    </div>
+    <div class="knobs" id="noiseTone"></div>
+  </aside>
+ </section>
+ <section class="rack" aria-label="Quick controls">
+   <div class="knobs" id="quick"></div>
+   <div class="knobs" id="mix"></div>
+   <div class="sample">
+    <span>Sample click</span>
+    <input type="file" id="import" accept="audio/*,.wav" hidden>
+    <button id="drop" title="Choose one click sample or drop it here">
+      <i data-icon="upload"></i><span>Drop or load</span>
+    </button>
+    <div id="loaded" hidden><div class="file"><button id="fileName"></button><button id="unload" data-icon="close" title="Remove click"></button></div>
+     <div id="clickGain"></div><div id="clickTime"></div></div>
+   </div>
+ </section>
+ <footer>
+  <div class="footdata">
+   <div><i data-icon="signal"></i>Peak <strong id="peak"></strong></div>
+   <div>Length <strong id="length"></strong></div>
+   <div><strong>44.1</strong> kHz</div>
+  </div>
+  <button id="tracking" aria-pressed="false">Keytracking <span>Off</span></button>
+  <div id="bendHint"><kbd>Shift</kbd> Drag to bend · Click to straighten</div>
+  <div id="os">Oversampling <div class="switch small"><button>1×</button><button>2×</button><button>4×</button><button>8×</button></div></div>
+  <button id="help" title="Editing shortcuts" aria-haspopup="dialog"><i data-icon="help"></i>Help</button>
+ </footer>
+ <output id="message" aria-live="polite" hidden></output>
+ <div id="tip" role="tooltip" hidden></div>
+ <dialog id="guide">
+   <div class="title"><h1>Editing shortcuts</h1><button data-icon="close" id="dismiss" title="Close help"></button></div>
+   <dl>
+    <dt>Presets</dt><dd>Click the name to browse Factory or User. Save as stores the active slot with its sample. Load file opens a preset file. Undo restores the previous sound.</dd>
+    <dt>Keytracking</dt><dd>With Off, all MIDI notes play the same kick. On transposes End relative to the host Reference note, initially MIDI 60. Root note sets the base frequency.</dd>
+    <dt>Move a point</dt><dd>Drag on the curve. Hold Shift for fine moves.</dd>
+    <dt>Root note</dt><dd>Choose an octave and a note, or type −1 A# and press Enter. This tunes End. A change in Hz shows the nearest note and its offset in cents.</dd>
+    <dt>Tail and Decay</dt><dd>Tail holds the final pitch after Sweep. Decay fades the sine over the last part of Sweep + Tail. Enter ms or a percentage. The minimum fade is 300 samples.</dd>
+    <dt>vSweep</dt><dd>Sets the speed of a two-point pitch sweep from 0 to 1. Free curves and Amp use Curve per segment.</dd>
+    <dt>Edit a number</dt><dd>Click a value. Shift-click shows all digits. Use a decimal point or comma. Enter applies, Esc cancels, Tab advances.</dd>
+    <dt>Insert a point</dt><dd>Double-click on the graph. The curve keeps its shape.</dd>
+    <dt>Lock time</dt><dd>Click the padlock to keep that time in ms when Sweep changes. The value stays editable.</dd>
+    <dt>Bend a line</dt><dd>Shift-drag a Pitch or Amp line up or down. Shift-click it to straighten that segment in the current view. Switching views keeps the sound.</dd>
+    <dt>Compare</dt><dd>Copy to the other slot, make an edit, then switch between A and B. Space plays a kick.</dd>
+    <dt>Noise</dt><dd>Choose Classic, White, Pink, Brown or Blue. Drag the first handle for level or the time marker for duration. Main Env uses the main decay. Off bypasses the filter. Follow transposes the filter with MIDI from the reference note.</dd>
+    <dt>Amp · Shape</dt><dd>0 gives a linear fade. 1 drops faster at the start of Decay. The dashed line shows the resulting sine envelope. Shift-drag for fine adjustment or click the number to type.</dd>
+    <dt>Host controls</dt><dd>Polyphony lets notes ring over one another. MIDI Stop releases the voice when the note ends.</dd>
+   </dl>
+ </dialog>
+</main></div>
+<script>@AUDIO@
+@EDITOR@</script>
+<!-- JetBrains Mono
+@OFL@
+-->
+</body></html>

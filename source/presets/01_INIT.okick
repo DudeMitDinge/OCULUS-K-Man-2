@@ -1,0 +1,35 @@
+{
+  "format": "okick",
+  "version": 2,
+  "name": "01 INIT",
+  "params": {
+    "fStart": 1000,
+    "fEnd": 55,
+    "tSweep": 100,
+    "vSweep": 0.5,
+    "tEnd": 300,
+    "tDecay": 0,
+    "decType": 0,
+    "volume": 1,
+    "distortion": 0,
+    "polyphony": 0,
+    "midiStop": 0,
+    "noiseFilter": 3,
+    "noiseFreq": 64,
+    "noiseRes": 0,
+    "noiseFollow": 0,
+    "noiseTime": 84,
+    "noiseMainEnv": 0,
+    "noiseVolume": 0
+  },
+  "envelope": [
+    {
+      "t": 0,
+      "gain": 1
+    },
+    {
+      "t": 1,
+      "gain": 1
+    }
+  ]
+}

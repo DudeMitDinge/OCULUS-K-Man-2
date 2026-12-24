@@ -1,0 +1,39 @@
+{
+  "format": "okick",
+  "version": 2,
+  "name": "07 SUB HEAVY",
+  "params": {
+    "fStart": 600,
+    "fEnd": 41.2,
+    "tSweep": 90,
+    "vSweep": 0.1,
+    "tEnd": 420,
+    "tDecay": 0.7,
+    "decType": 0.65,
+    "volume": 0.95,
+    "distortion": 0.05,
+    "polyphony": 0,
+    "midiStop": 0,
+    "noiseFilter": 3,
+    "noiseFreq": 64,
+    "noiseRes": 0,
+    "noiseFollow": 0,
+    "noiseTime": 84,
+    "noiseMainEnv": 0,
+    "noiseVolume": 0
+  },
+  "envelope": [
+    {
+      "t": 0,
+      "gain": 0.65
+    },
+    {
+      "t": 0.1,
+      "gain": 1
+    },
+    {
+      "t": 1,
+      "gain": 1
+    }
+  ]
+}

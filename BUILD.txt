@@ -1,0 +1,21 @@
+OCULUS K-Man 2 · 1.0.2 · Windows x64
+
+Extract the source archive to a short writable path or clone the tagged
+repository. Open the x64 Developer PowerShell for Visual Studio 2022
+with Desktop development for C++ and the Windows SDK installed.
+Put CMake 3.25+, Ninja and Python 3.11+ on PATH. From this folder run
+
+    .\Build.ps1
+
+The script downloads Microsoft.Web.WebView2 1.0.3537.50 from NuGet
+and verifies the SHA-256 checksum. To build offline, supply the original
+NuGet package with .\Build.ps1 -WebViewPackage C:\SDK\WebView2.nupkg
+
+The VST3 SDK, nlohmann/json, presets, fonts and editor assets are
+included. The script builds the Windows VST3 bundle, runs Steinberg's
+validator and leaves the result in
+
+    build\VST3\Release\OCULUSKMan2.vst3
+
+The build does not install the plug-in or the WebView2 Runtime.
+See README.txt for installation and use.

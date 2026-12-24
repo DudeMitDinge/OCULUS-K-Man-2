@@ -1,0 +1,43 @@
+{
+  "format": "okick",
+  "version": 2,
+  "name": "03 FULLON PUNCH",
+  "params": {
+    "fStart": 3200,
+    "fEnd": 51.91,
+    "tSweep": 80,
+    "vSweep": 0.2,
+    "tEnd": 170,
+    "tDecay": 0.5,
+    "decType": 0.6,
+    "volume": 0.85,
+    "distortion": 0.25,
+    "polyphony": 0,
+    "midiStop": 0,
+    "noiseFilter": 3,
+    "noiseFreq": 64,
+    "noiseRes": 0,
+    "noiseFollow": 0,
+    "noiseTime": 84,
+    "noiseMainEnv": 0,
+    "noiseVolume": 0
+  },
+  "envelope": [
+    {
+      "t": 0,
+      "gain": 0.8
+    },
+    {
+      "t": 0.05,
+      "gain": 1
+    },
+    {
+      "t": 0.3,
+      "gain": 0.8
+    },
+    {
+      "t": 1,
+      "gain": 1
+    }
+  ]
+}

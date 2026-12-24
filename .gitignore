@@ -1,0 +1,16 @@
+/build*/
+/.vs/
+**/__pycache__/
+*.log
+*.f32
+*.pdb
+*.obj
+*.msi
+*.vst3
+*.nupkg
+*.user
+.env
+.env.*
+*.pfx
+*.p12
+*.key
