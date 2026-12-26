@@ -48,5 +48,5 @@ for path in sorted((root / "arm64").glob("VST3-*.f32")):
     assert len(left) == len(right)
     delta = max(abs(a-b) for a,b in zip(left, right))
     print(path.name, "arm64 vs x86_64 peak delta", delta)
-    assert delta < 1e-4
+    assert delta < 1e-7
 PY

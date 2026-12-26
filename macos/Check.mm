@@ -4,6 +4,7 @@
 #import <AudioToolbox/AudioToolbox.h>
 #import <AudioUnit/AUCocoaUIView.h>
 #include "Session.h"
+#include "dsp/WaveFile.h"
 #include "pluginterfaces/gui/iplugview.h"
 #include "public.sdk/source/vst/hosting/module.h"
 #include <iostream>
@@ -70,6 +71,21 @@ void library(WKWebView* web,NSString* name) {
     js(web,script);
     for(int i=0;i<100 && [js(web,@"window.checked") isEqualToString:@"waiting"];++i) pump(.02);
     REQUIRE([js(web,@"window.checked") isEqualToString:@"ok"]);
+}
+void importWave(WKWebView* web) {
+    // Round-trip a Float32 file through the same writer and WebKit decoder
+    // as the plug-in, without simulating a user's native file picker.
+    std::vector<float> click(441);
+    click[0]=.4f; click[1]=.2f; click[2]=-.12f;
+    kman2::wave("A.wav",click,44100);
+    NSData* wav=[NSData dataWithContentsOfFile:@"A.wav"];
+    REQUIRE(wav.length==58+441*sizeof(float));
+    js(web,[NSString stringWithFormat:
+        @"window.waveOK=false;loadClick(new File([Uint8Array.from(atob('%@'),v=>v.charCodeAt(0))],"
+         "'A.wav',{type:'audio/wav'})).then(()=>window.waveOK=true);true",
+         [wav base64EncodedStringWithOptions:0]]);
+    for(int i=0;i<100 && ![js(web,@"window.waveOK") boolValue];++i) pump(.03);
+    REQUIRE([js(web,@"current().click?.name==='A.wav' && current().click.data.length===441 && Math.abs(current().click.data[0]-.4)<.000001") boolValue]);
 }
 struct Window {
     NSWindow* frame;
@@ -193,7 +209,15 @@ std::vector<float> hit(T& synth,int rate,int n,int offset,const std::string& tag
     std::vector<float> audio;
     for(int i=0;i<frames;i+=n) {
         int length=std::min(n,frames-i);
+#if defined(__aarch64__)
+        std::uint64_t before,after;
+        __asm__ volatile ("mrs %0, fpcr" : "=r"(before));
+#endif
         synth.block(l.data(),r.data(),length,i==0?offset:-1);
+#if defined(__aarch64__)
+        __asm__ volatile ("mrs %0, fpcr" : "=r"(after));
+        REQUIRE(before==after);
+#endif
         for(int j=0;j<length;++j) {
             REQUIRE(l[j]==r[j] && std::isfinite(l[j]));
             if(i+j<offset) REQUIRE(l[j]==0);
@@ -231,10 +255,11 @@ template<class T> void run(T& synth) {
         std::cout<<synth.name<<" distinct factory hits and Drive automation passed\n";
         pump(.1);
         js(web,@"$('#b').click();loadPreset(3);commit(()=>{current().click={name:'B.wav',data:new Float32Array([.25,-.1])}});"
-               "$('#a').click();loadPreset(0);commit(()=>{current().click={name:'A.wav',data:new Float32Array([.4,.2,-.12])}});true");
+               "$('#a').click();loadPreset(0);true");
+        importWave(web);
         pump(.15);
         library(web,[NSString stringWithFormat:@"Runner %s",synth.name]);
-        std::cout<<synth.name<<" preset IO passed\n";
+        std::cout<<synth.name<<" Float32 WAV round trip and preset IO passed\n";
         auto before=hit(synth,44100,64,11,"bank");
         synth.save();
         preset(web,0);
@@ -245,7 +270,7 @@ template<class T> void run(T& synth) {
     }
     @autoreleasepool {
         WKWebView* web=synth.open(window);
-        REQUIRE([js(web,@"slot===0 && voices[0].click?.name==='A.wav' && voices[1].click?.name==='B.wav' && voices[0].click.data.length===3 && voices[1].click.data.length===2") boolValue]);
+        REQUIRE([js(web,@"slot===0 && voices[0].click?.name==='A.wav' && voices[1].click?.name==='B.wav' && voices[0].click.data.length===441 && voices[1].click.data.length===2") boolValue]);
         preset(web,5);
         synth.close();
     }

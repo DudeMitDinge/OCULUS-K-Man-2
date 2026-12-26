@@ -15,6 +15,20 @@ struct FloatMode {
     unsigned int previous = _mm_getcsr();
     FloatMode() noexcept { _mm_setcsr(previous | 0x8040u); }
     ~FloatMode() { _mm_setcsr(previous); }
+#elif defined(__APPLE__) && defined(__aarch64__)
+    // Match SSE's denormal handling for the decaying filter tails. Only
+    // enable FPCR.FZ inside this block, preserving all other host settings.
+    std::uint64_t previous;
+    static constexpr std::uint64_t flush=std::uint64_t{1}<<24;
+    FloatMode() noexcept {
+        __asm__ volatile ("mrs %0, fpcr" : "=r"(previous));
+        if(!(previous & flush))
+            __asm__ volatile ("msr fpcr, %0" :: "r"(previous | flush) : "memory");
+    }
+    ~FloatMode() {
+        if(!(previous & flush))
+            __asm__ volatile ("msr fpcr, %0" :: "r"(previous) : "memory");
+    }
 #endif
 };
 
