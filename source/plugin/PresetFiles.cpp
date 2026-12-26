@@ -3,7 +3,13 @@
 #include "EditorState.h"
 #include <nlohmann/json.hpp>
 #include <fstream>
+#if defined(__APPLE__)
+#include <unistd.h>
+#include <strings.h>
+#include <stdio.h>
+#else
 #include <windows.h>
+#endif
 #include <algorithm>
 #include <stdexcept>
 
@@ -45,8 +51,19 @@ fs::path location(const fs::path& dir, const std::string& name) {
     return dir/(stem+L".okick2");
 }
 bool regular(const fs::path& file) {
+#if defined(__APPLE__)
+    return fs::is_regular_file(fs::symlink_status(file));
+#else
     const auto flags=GetFileAttributesW(file.c_str());
     return flags!=INVALID_FILE_ATTRIBUTES && !(flags&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT));
+#endif
+}
+bool isPreset(const fs::path& file) {
+#if defined(__APPLE__)
+    return strcasecmp(file.extension().c_str(),".okick2")==0;
+#else
+    return _wcsicmp(file.extension().c_str(),L".okick2")==0;
+#endif
 }
 Json normalized(const Json& sound, const std::string& name) {
     auto s=readSound(sound);
@@ -73,7 +90,7 @@ Json handle(const fs::path& dir,const Json& q) {
         std::vector<std::string> names;
         if(fs::exists(dir))for(const auto& item:fs::directory_iterator(dir)) {
             const auto& p=item.path();
-            if(_wcsicmp(p.extension().c_str(),L".okick2")==0 && regular(p) && validName(p.stem().wstring()))
+            if(isPreset(p) && regular(p) && validName(p.stem().wstring()))
                 names.push_back(utf8(p.stem()));
         }
         return {{"names",names}};
@@ -97,6 +114,22 @@ Json handle(const fs::path& dir,const Json& q) {
         if(!replace)return {{"exists",true}};
     }
     // Same-directory temporary file, with an explicit overwrite confirmation.
+#if defined(__APPLE__)
+    auto temporary=(dir/".km2-XXXXXX").string();
+    int fd=mkstemp(temporary.data());
+    check(fd>=0);
+    size_t pos=0;
+    while(pos<text.size()){
+        auto n=::write(fd,text.data()+pos,text.size()-pos);
+        if(n<=0) break;
+        pos+=static_cast<size_t>(n);
+    }
+    if(::close(fd)!=0 || pos!=text.size() ||
+       renamex_np(temporary.c_str(),path.c_str(),replace?0:RENAME_EXCL)!=0) {
+        ::unlink(temporary.c_str());
+        throw std::runtime_error("Preset write failed");
+    }
+#else
     wchar_t temporary[MAX_PATH]{};
     check(GetTempFileNameW(dir.c_str(),L"km2",0,temporary)!=0);
     try {
@@ -109,6 +142,7 @@ Json handle(const fs::path& dir,const Json& q) {
         DeleteFileW(temporary);
         throw;
     }
+#endif
     return {{"saved",name}};
 }
 }

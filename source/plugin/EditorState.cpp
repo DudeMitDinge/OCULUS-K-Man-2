@@ -3,8 +3,12 @@
 #include "dsp/Engine.h"
 #include <nlohmann/json.hpp>
 #include <stdexcept>
+#if defined(__APPLE__)
+#include "Codec.h"
+#else
 #include <windows.h>
 #include <wincrypt.h>
+#endif
 
 namespace kman2::vst {
 namespace {
@@ -52,6 +56,11 @@ Json writeCurve(const Curve& c, double sweep) {
     return items;
 }
 std::shared_ptr<const AudioData> readClick(const std::string& base64) {
+#if defined(__APPLE__)
+    require(!base64.empty() && base64.size() <= 470400);
+    auto data = decodeClick(base64);
+    require(data && !data->empty() && data->size() <= 88200);
+#else
     DWORD bytes = 0;
     require(!base64.empty() && base64.size() <= 470400 &&
             CryptStringToBinaryA(base64.data(), static_cast<DWORD>(base64.size()), CRYPT_STRING_BASE64,
@@ -60,6 +69,7 @@ std::shared_ptr<const AudioData> readClick(const std::string& base64) {
     auto data = std::make_shared<AudioData>(bytes / sizeof(float));
     require(CryptStringToBinaryA(base64.data(), static_cast<DWORD>(base64.size()), CRYPT_STRING_BASE64,
                                  reinterpret_cast<BYTE*>(data->data()), &bytes, nullptr, nullptr));
+#endif
     for (float sample : *data) require(std::isfinite(sample) && std::abs(sample) <= 64.f);
     return data;
 }
@@ -124,6 +134,9 @@ Json writeSound(const Sound& s) {
 }
 
 std::string encodeSamples(std::span<const float> data) {
+#if defined(__APPLE__)
+    return encodePCM(data);
+#else
     DWORD size = 0;
     const auto* bytes = reinterpret_cast<const BYTE*>(data.data());
     const auto length = static_cast<DWORD>(data.size_bytes());
@@ -133,6 +146,7 @@ std::string encodeSamples(std::span<const float> data) {
     require(CryptBinaryToStringA(bytes, length, flags, result.data(), &size));
     result.resize(size);
     return result;
+#endif
 }
 
 Values Program::linked() const noexcept {

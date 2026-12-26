@@ -1,0 +1,47 @@
+name: macOS Universal VST3 and AU (unsigned test package)
+on:
+  push:
+    branches: [macos/kman2]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Apple AudioUnitSDK 1.4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: apple/AudioUnitSDK
+          ref: bd98b31feff57a15989fcfab4cd86dc63382b1ac
+          path: build-apple-sdk
+          persist-credentials: false
+      - name: Build universal instruments, validator and host
+        run: |
+          sw_vers
+          xcodebuild -version
+          cmake --version
+          cmake -S . -B build-mac -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DKMAN2_SDK_ROOT=external/vst3sdk -DBUILD_TESTING=OFF \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64'
+          cmake --build build-mac --parallel 3 --target KManVST KManAU KManCheck moduleinfotool validator -- -k 8
+      - name: Ad-hoc sign both bundles and verify the test installer
+        run: bash macos/Package.sh
+      - name: Install on disposable runner and check audio, state and editors
+        run: bash macos/Test.sh
+      - name: Upload test package only (no Developer ID or notarization)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: OCULUS-K-Man-2-macOS
+          path: |
+            build-mac/package/OCULUS-K-Man-2-1.0.2-macOS-Universal.pkg
+            build-mac/package/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
