@@ -131,10 +131,10 @@ public:
     }
     OSStatus StopNote(MusicDeviceGroupID,NoteInstanceID note,UInt32 offset) AUSDK_RTSAFE override {
         if(note>127) return paramErr;
-        return session.note(false,note,0,offset)?noErr:kAudioUnitErr_TooManyFramesToProcess;
+        return session.note(false,note,0,offset)?OSStatus(noErr):OSStatus(kAudioUnitErr_TooManyFramesToProcess);
     }
     OSStatus Render(AudioUnitRenderActionFlags& flags,const AudioTimeStamp&,UInt32 frames) AUSDK_RTSAFE override {
-        auto& buffers=GetOutput(0)->GetBufferList();
+        auto& buffers=Output(0).GetBufferList();
         if(buffers.mNumberBuffers!=2) return kAudioUnitErr_FormatNotSupported;
         auto* left=static_cast<float*>(buffers.mBuffers[0].mData);
         auto* right=static_cast<float*>(buffers.mBuffers[1].mData);
@@ -144,7 +144,7 @@ public:
             if(at>=0) session.parameter(p,link->values[p].load(),std::min(at,std::max(0,int(frames)-1)));
         }
         flags&=~kAudioUnitRenderAction_OutputIsSilence;
-        return session.render(left,right,frames)?noErr:kAudioUnitErr_Uninitialized;
+        return session.render(left,right,frames)?OSStatus(noErr):OSStatus(kAudioUnitErr_Uninitialized);
     }
     OSStatus GetParameterInfo(AudioUnitScope scope,ParamID p,AudioUnitParameterInfo& info) override {
         if(scope!=global || p>=kv::count) return kAudioUnitErr_InvalidParameter;

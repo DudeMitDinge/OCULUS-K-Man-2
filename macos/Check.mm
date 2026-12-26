@@ -184,8 +184,10 @@ struct AU {
 };
 
 template<class T>
-std::vector<float> hit(T& synth,int rate,int n,int offset,const std::string& tag) {
+std::vector<float> hit(T& synth,int rate,int n,int offset,const std::string& tag,bool automate=false) {
     synth.reset();
+    // Reset clears the VST3 input queues. Submit automation with the first block.
+    if(automate) synth.change();
     std::vector<float> l(n),r(n);
     const int frames=rate==44100?44288:rate;
     std::vector<float> audio;
@@ -213,21 +215,26 @@ template<class T> void run(T& synth) {
         WKWebView* web=synth.open(window);
         REQUIRE([js(web,@"current().name") isEqualToString:@"INIT"]);
         REQUIRE([js(web,@"factoryOrder.length") intValue]==7);
+        std::vector<std::vector<float>> factory;
         for(int i=0;i<7;++i) {
             NSString* name=preset(web,i);
             std::cout<<synth.name<<" "<<i+1<<" "<<name.UTF8String<<"\n";
             if(i==5) REQUIRE([name isEqualToString:@"HITECH-TIGHT"]);
-            hit(synth,44100,256,0,"factory-"+std::to_string(i+1));
+            auto audio=hit(synth,44100,256,0,"factory-"+std::to_string(i+1));
+            REQUIRE(std::find(factory.begin(),factory.end(),audio)==factory.end());
+            factory.push_back(std::move(audio));
         }
         preset(web,5);
         auto original=hit(synth,44100,256,0,"KICK3");
-        synth.change();
-        REQUIRE(hit(synth,44100,256,0,"drive")!=original);
+        REQUIRE(original==factory[5]);
+        REQUIRE(hit(synth,44100,256,0,"drive",true)!=original);
+        std::cout<<synth.name<<" distinct factory hits and Drive automation passed\n";
         pump(.1);
         js(web,@"$('#b').click();loadPreset(3);commit(()=>{current().click={name:'B.wav',data:new Float32Array([.25,-.1])}});"
                "$('#a').click();loadPreset(0);commit(()=>{current().click={name:'A.wav',data:new Float32Array([.4,.2,-.12])}});true");
         pump(.15);
         library(web,[NSString stringWithFormat:@"Runner %s",synth.name]);
+        std::cout<<synth.name<<" preset IO passed\n";
         auto before=hit(synth,44100,64,11,"bank");
         synth.save();
         preset(web,0);
