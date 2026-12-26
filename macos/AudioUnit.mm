@@ -127,7 +127,7 @@ public:
         const int pitch=static_cast<int>(std::lround(note.mPitch));
         if(id) *id=pitch;
         return session.note(note.mVelocity>0,pitch,std::clamp(note.mVelocity/127.f,0.f,1.f),offset)
-            ?noErr:kAudioUnitErr_TooManyFramesToProcess;
+            ?OSStatus(noErr):OSStatus(kAudioUnitErr_TooManyFramesToProcess);
     }
     OSStatus StopNote(MusicDeviceGroupID,NoteInstanceID note,UInt32 offset) AUSDK_RTSAFE override {
         if(note>127) return paramErr;

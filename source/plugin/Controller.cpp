@@ -3,6 +3,9 @@
 #include "Ids.h"
 #include <atomic>
 #include <charconv>
+#if defined(__APPLE__)
+#include <nlohmann/json.hpp>
+#endif
 #include <stdexcept>
 
 namespace kman2::vst {
@@ -125,8 +128,14 @@ public:
         AudioData scope;
         scope.reserve(samples.size()/stride+1);
         for(size_t i=0;i<samples.size();i+=stride) scope.push_back(samples[i]);
+#if defined(__APPLE__)
+        // Floating-point to_chars requires macOS 13.3. Keep a round-trip
+        // decimal independent of the host locale on macOS 12 as well.
+        const auto hz=nlohmann::json(p.endHz(note(p))).dump();
+#else
         char hz[64]{};
         std::to_chars(hz,hz+sizeof(hz)-1,p.endHz(note(p)));
+#endif
         std::string result="{\"rate\":"+std::to_string(sr)+",\"frames\":"+std::to_string(samples.size())+
             ",\"stride\":"+std::to_string(stride)+",\"peak\":"+std::to_string(peak)+
             ",\"playedEnd\":"+hz+

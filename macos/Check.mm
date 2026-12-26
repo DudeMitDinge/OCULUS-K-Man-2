@@ -142,7 +142,7 @@ struct AU {
     void prepare(int rate,int frames) {
         if(started) ok(AudioUnitUninitialize(unit));
         AudioStreamBasicDescription fmt{double(rate),kAudioFormatLinearPCM,
-            kAudioFormatFlagsNativeFloatPacked|kAudioFormatFlagIsNonInterleaved,4,1,4,2,32,0};
+            UInt32(kAudioFormatFlagsNativeFloatPacked)|kAudioFormatFlagIsNonInterleaved,4,1,4,2,32,0};
         ok(AudioUnitSetProperty(unit,kAudioUnitProperty_StreamFormat,kAudioUnitScope_Output,0,&fmt,sizeof fmt));
         UInt32 size=frames;
         ok(AudioUnitSetProperty(unit,kAudioUnitProperty_MaximumFramesPerSlice,0,0,&size,sizeof size));

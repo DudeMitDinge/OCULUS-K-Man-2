@@ -10,7 +10,7 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/editor.html"
 add_custom_target(editor_page ALL DEPENDS "${CMAKE_BINARY_DIR}/editor.html")
 
 set(sdk_source "${KMAN2_SDK_ROOT}/public.sdk/source")
-set(frameworks "-framework Cocoa" "-framework WebKit" "-framework AudioToolbox"
+set(frameworks "-framework Cocoa" "-framework WebKit" "-framework UniformTypeIdentifiers" "-framework AudioToolbox"
     "-framework CoreAudio" "-framework CoreMIDI" "-framework AudioUnit" "-framework CoreFoundation")
 file(GLOB audio_unit_sources CONFIGURE_DEPENDS "${KMAN2_AU_SDK}/src/AudioUnitSDK/*.cpp")
 add_library(apple_au STATIC ${audio_unit_sources})
@@ -24,7 +24,7 @@ target_compile_definitions(KManAU PRIVATE KMAN2_AUDIOUNIT=1)
 target_link_libraries(KManAU PRIVATE apple_au sdk_hosting)
 add_executable(KManCheck macos/Check.mm "${sdk_source}/common/memorystream.cpp"
     "${sdk_source}/vst/hosting/module_mac.mm")
-target_link_libraries(KManCheck PRIVATE sdk_hosting)
+target_link_libraries(KManCheck PRIVATE sdk_hosting kman2_dsp)
 foreach(target KManVST KManAU KManCheck)
     if(NOT target STREQUAL "KManCheck")
         target_sources(${target} PRIVATE source/plugin/Processor.cpp source/plugin/Controller.cpp

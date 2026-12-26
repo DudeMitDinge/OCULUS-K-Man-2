@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #import <WebKit/WebKit.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #include "Editor.h"
 #include "PresetFiles.h"
 #include "dsp/WaveFile.h"
@@ -28,9 +29,9 @@ NSString* bridgeScript() {
     return @"window.chrome={webview:{"
             "postMessage:m=>window.webkit.messageHandlers.kman.postMessage(m),"
             "addEventListener:(type,fn)=>window.__kmReceive=data=>fn({data})}};"
-            "window.structuredClone??=x=>JSON.parse(JSON.stringify(x));"
-            "Object.hasOwn??=((o,k)=>Object.prototype.hasOwnProperty.call(o,k));"
-            "Array.prototype.at??=function(i){return this[i<0?this.length+i:i]};";
+            "if(!window.structuredClone)window.structuredClone=x=>JSON.parse(JSON.stringify(x));"
+            "if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);"
+            "if(!Array.prototype.at)Array.prototype.at=function(i){return this[i<0?this.length+i:i]};";
 }
 }
 
@@ -184,7 +185,7 @@ NSString* bridgeScript() {
     if(!drag) {
         NSSavePanel* panel=[NSSavePanel savePanel];
         panel.nameFieldStringValue=@"OCULUS K-Man 2.wav";
-        panel.allowedFileTypes=@[@"wav"];
+        panel.allowedContentTypes=@[[UTType typeWithFilenameExtension:@"wav"]];
         [panel beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse result){
             if(result!=NSModalResponseOK) return;
             try { kman2::wave(panel.URL.fileSystemRepresentation,*hit,rate); }
